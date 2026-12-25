@@ -41,7 +41,8 @@ initializeSocket(server);
 connectDB()
   .then(() => {
     console.log("DB connection established...");
-    server.listen(process.env.PORT, () => {
+    const PORT = process.env.PORT || 3000;
+    server.listen(PORT, () => {
       console.log("Server started on port 3000");
     });
   })
