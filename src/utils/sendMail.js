@@ -9,19 +9,40 @@ const ses = new SESClient({
   },
 });
 
-const sendEmail = async ({ to, subject, text, html }) => {
-  const command = new SendEmailCommand({
-    Source: process.env.SES_FROM_EMAIL,
-    Destination: { ToAddresses: [to] },
-    Message: {
-      Subject: { Data: subject, Charset: "UTF-8" },
-      Body: {
-        Text: { Data: text, Charset: "UTF-8" },
-        Html: { Data: html, Charset: "UTF-8" },
+const escapeHtml = (s = "") =>
+  String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[c]))
+
+const sendEmail = async ({ to, subject, heading, bodyText }) => {
+  try {
+    const command = new SendEmailCommand({
+      Source: process.env.SES_FROM_EMAIL,
+      Destination: { ToAddresses: [to] },
+      Message: {
+        Subject: { Data: subject, Charset: "UTF-8" },
+        Body: {
+          Text: { Data: bodyText, Charset: "UTF-8" },
+          Html: {
+            Data: `<div style="font-family: Arial, sans-serif;">
+                       <h2>${escapeHtml(heading)}</h2>
+                       <p>${escapeHtml(bodyText)}</p>
+                     </div>`,
+            Charset: "UTF-8",
+          },
+        },
       },
-    },
-  });
-  return ses.send(command);
+    });
+
+    const res = await ses.send(command);
+    return res;
+  } catch (err) {
+    return null;
+  }
 };
 
 module.exports = sendEmail;

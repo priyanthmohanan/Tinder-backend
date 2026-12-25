@@ -5,11 +5,16 @@ const cookieParser = require("cookie-parser");
 const authRouter = require('./routes/auth');
 const profileRouter = require('./routes/profile');
 const requestRouter = require('./routes/request');
+const chatRouter = require('./routes/chat');
+
 const { userRouter } = require('./routes/user');
 const cors = require("cors");
+const http = require("http");
+const initializeSocket = require('./utils/socket')
+
+require("./utils/cronjob");
 
 const app = express();
-console.log("CORS CONFIG LOADED — METHODS:", ["GET", "POST", "PATCH", "PUT", "DELETE"]);
 app.use(
   cors({
     origin: "http://localhost:5173", // your Vite frontend, exact origin, no trailing slash
@@ -24,13 +29,19 @@ app.use("/", authRouter);
 app.use("/", profileRouter);
 app.use("/", requestRouter);
 app.use("/", userRouter);
+app.use("/", chatRouter);
+
+
+//socket connection
+const server = http.createServer(app);
+initializeSocket(server);
 
 //Database connection
 
 connectDB()
   .then(() => {
     console.log("DB connection established...");
-    app.listen(3000, () => {
+    server.listen(process.env.PORT, () => {
       console.log("Server started on port 3000");
     });
   })

@@ -10,7 +10,6 @@ const { validatePassword } = require('../utils/validation')
 //http://localhost:3000/user?emailID=abhishek.r@gmail.com
 profileRouter.get("/user", async (req, res) => {
     const userMailID = req.query.emailID;
-    console.log(userMailID)
     try {
         const user = await User.findOne({ emailID: userMailID });
         if (!user) {
@@ -25,7 +24,6 @@ profileRouter.get("/user", async (req, res) => {
 //Delete user by ID
 profileRouter.delete("/user/:userId", async (req, res) => {
     const userId = req.params.userId
-    console.log('User Id', userId)
     try {
         //const user = await User.findOneAndDelete({ emailID: userEmail });
         const user = await User.findByIdAndDelete(userId);
@@ -47,7 +45,6 @@ profileRouter.put("/profile/edit", userAuth, async (req, res) => {
     const isUpdateAllowed = Object.keys(req.body).every((key) =>
         allowedData.includes(key));
 
-    console.log("Eidt Values", req.body)
     try {
         const loggedInUser = req.user;
         if (!isUpdateAllowed) {

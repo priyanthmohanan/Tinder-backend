@@ -40,7 +40,6 @@ userRouter.get("/user/connections", userAuth, async (req, res) => {
       .populate("fromUserId", ["firstName", "lastName", "age", "gender", "about","photoUrl"])
       .populate("toUserId", ["firstName", "lastName", "age", "gender", "about","photoUrl"]);
 
-    console.log("connectionRequests", connectionRequests)
 
     const data = connectionRequests.map((row) => {
       if (row.fromUserId._id.toString() === loggedInUser._id.toString()) {

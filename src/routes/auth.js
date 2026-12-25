@@ -9,7 +9,6 @@ const User = require('../models/user');
 authRouter.post("/login", async (req, res) => {
 
     try {
-        console.log("Login credentials", req.body)
         const { emailID, password } = req.body;
         const user = await User.findOne({ emailID: emailID })
         if (!user) {
@@ -43,7 +42,6 @@ authRouter.post("/signup", async (req, res) => {
         validateSignUpData(req);
         const { firstName, lastName, emailID, password } = req.body;
         const passwordHash = await bcrypt.hash(password, 10)
-        console.log("Hashed Password", passwordHash)
         const user = new User(
             {
                 firstName,
